@@ -69,7 +69,7 @@ class VehicleRequestController extends Controller
 
         $vehicles = Vehicle::whereNotIn('status', ['maintenance', 'out_of_service'])->get();
 
-        $conductors = in_array($user->role, ['admin', 'supervisor', 'worker'])
+        $conductors = in_array($user->role, ['admin', 'supervisor', 'worker','controlling', 'finances'])
             ? \App\Models\Conductor::whereDate('fecha_licencia', '>=', now()->startOfDay())
                 ->orderBy('nombre')
                 ->get()
@@ -182,7 +182,7 @@ class VehicleRequestController extends Controller
             ]);
 
             // Manejo de nuevo conductor si se solicita
-            if (in_array($user->role, ['admin', 'supervisor', 'worker']) && $request->has('is_third_party') && !$request->conductor_id && $request->input('new_conductor_name')) {
+            if (in_array($user->role, ['admin', 'supervisor', 'worker','controlling', 'finances']) && $request->has('is_third_party') && !$request->conductor_id && $request->input('new_conductor_name')) {
 
                 // Verificar si se debe guardar permanentemente
                 if ($request->has('save_conductor_permanently') && $request->save_conductor_permanently) {

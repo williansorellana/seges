@@ -120,17 +120,17 @@ Route::get('/dashboard', [DashboardController::class, 'index'])
 
     // Panel de Vehiculos
 Route::get('/vehicles/dashboard', [VehicleController::class, 'index'])
-    ->middleware(['auth', 'force.password.change', 'role:admin,supervisor,driver,worker,viewer,jefatura'])
+    ->middleware(['auth', 'force.password.change', 'role:admin,supervisor,driver,worker,viewer,jefatura,controlling,finances'])
     ->name('vehicles.dashboard');
 
     // Gestión de Activos
 Route::get('/assets/dashboard', [AssetController::class, 'dashboard'])
-    ->middleware(['auth', 'force.password.change', 'role:admin,supervisor,worker,driver,viewer,jefatura'])
+    ->middleware(['auth', 'force.password.change', 'role:admin,jefatura'])
     ->name('assets.dashboard');
 
     // Gestion de Salas
 Route::get('/salas/dashboard', [RoomReservationController::class, 'index'])
-    ->middleware(['auth', 'force.password.change', 'role:admin,supervisor,worker,driver,viewer,jefatura'])
+    ->middleware(['auth', 'force.password.change', 'role:admin,supervisor,worker,driver,viewer,jefatura,controlling,finances'])
     ->name('salas.dashboard');
 
 Route::get('/reservar-sala', function () {
@@ -183,11 +183,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/rooms/{room}/availability', [RoomReservationController::class, 'availability'])->name('rooms.availability');
     
     Route::get('/admin/rooms/agenda', [RoomReservationController::class, 'agenda'])
-        ->middleware(['role:admin,supervisor,worker,driver,jefatura,viewer'])
+        ->middleware(['role:admin,supervisor,worker,driver,controlling,jefatura,viewer,finances'])
         ->name('rooms.agenda');
 
     // Acciones de Reserva (Solo Admin, Supervisor, Worker, Driver, Jefatura) - NO Viewer
-    Route::middleware(['role:admin,supervisor,worker,driver,jefatura'])->group(function () {
+    Route::middleware(['role:admin,supervisor,worker,driver,jefatura,controlling,finances'])->group(function () {
         Route::post('/reservar-sala', [RoomReservationController::class, 'store'])->name('reservations.store');
         Route::get('/mis-reservas-salas', [RoomReservationController::class, 'myReservations'])->name('reservations.my_reservations');
         Route::put('/mis-reservas-salas/{id}/cancel', [RoomReservationController::class, 'cancel'])->name('reservations.cancel');
