@@ -82,7 +82,7 @@
                 <div x-show="open && vehicleMenu" x-collapse
                     class="space-y-1 bg-gray-800/50 mt-1 rounded-md overflow-hidden">
 
-                    @if(in_array(Auth::user()->role, ['admin', 'supervisor', 'viewer', 'worker', 'driver']))
+                    @if(in_array(Auth::user()->role, ['admin', 'supervisor', 'viewer', 'worker', 'driver','controlling', 'finances', 'jefatura']))
                         <a href="{{ route('vehicles.dashboard') }}" wire:navigate
                             class="flex items-center pl-11 pr-2 py-2 text-sm text-gray-400 rounded-md hover:text-white hover:bg-gray-800"
                             :class="{{ request()->routeIs('vehicles.dashboard') ? "'text-white bg-gray-800'" : "''" }}">
@@ -109,7 +109,7 @@
                         </a>
                     @endif
 
-                    @if(in_array(Auth::user()->role, ['admin', 'supervisor', 'worker', 'driver']))
+                    @if(in_array(Auth::user()->role, ['admin', 'supervisor', 'worker', 'driver','controlling', 'finances']))
                         <a href="{{ route('requests.create') }}" wire:navigate
                             class="flex items-center pl-11 pr-2 py-2 text-sm text-gray-400 rounded-md hover:text-white hover:bg-gray-800"
                             :class="{{ request()->routeIs('requests.create') ? "'text-white bg-gray-800'" : "''" }}">
@@ -162,7 +162,7 @@
                         Ver Salas
                     </a>
 
-                    @if(in_array(Auth::user()->role, ['admin', 'supervisor', 'worker', 'driver']))
+                    @if(in_array(Auth::user()->role, ['admin', 'supervisor', 'worker', 'driver','jefatura', 'controlling', 'finances']))
                         <a href="{{ route('reservations.my_reservations') }}" wire:navigate
                             class="flex items-center pl-11 pr-2 py-2 text-sm text-gray-400 rounded-md hover:text-white hover:bg-gray-800"
                             :class="{{ request()->routeIs('reservations.my_reservations') ? "'text-white bg-gray-800'" : "''" }}">
