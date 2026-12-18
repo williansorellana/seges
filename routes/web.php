@@ -144,7 +144,7 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
     // Rutas de Vehículos (Papelera) - Solo Admin y Supervisor
-    Route::middleware(['role:admin,supervisor'])->group(function () {
+    Route::middleware(['role:supervisor'])->group(function () {
         Route::get('papelera/vehiculos', [VehicleController::class, 'trash'])->name('vehicles.trash');
         Route::put('papelera/vehiculos/{id}/restore', [VehicleController::class, 'restore'])->name('vehicles.restore');
         Route::delete('papelera/vehiculos/{id}/force-delete', [VehicleController::class, 'forceDelete'])->name('vehicles.force-delete');
@@ -164,6 +164,10 @@ Route::middleware('auth')->group(function () {
             ->parameters(['vehiculos' => 'vehicle'])
             ->except(['show']);
 
+                });
+
+                // Conductores: siguen igual (admin y supervisor) hasta que el PDF lo defina
+        Route::middleware(['role:admin,supervisor'])->group(function () {
         // Rutas de Conductores
         Route::get('/conductores/trash', [ConductorController::class, 'trash'])->name('conductores.trash');
         Route::post('/conductores/{id}/restore', [ConductorController::class, 'restore'])->name('conductores.restore');
@@ -176,7 +180,7 @@ Route::middleware('auth')->group(function () {
         Route::put('/conductores/{conductor}', [ConductorController::class, 'update'])->name('conductores.update');
         Route::delete('/conductores/{conductor}', [ConductorController::class, 'destroy'])->name('conductores.destroy');
     });
-
+ });
     // Gestión de Salas 
     // Gestión de Salas - Catálogo y Disponibilidad (Accesible para todos, incl. Viewer)
     Route::get('/reservar-sala', [RoomReservationController::class, 'index'])->name('reservations.catalog');
@@ -228,12 +232,11 @@ Route::middleware('auth')->group(function () {
     // Rutas de Solicitudes de Vehículos (Reservas)
     Route::get('/solicitar-vehiculo', [VehicleRequestController::class, 'create'])->name('requests.create');
     Route::post('/solicitar-vehiculo', [VehicleRequestController::class, 'store'])->name('requests.store');
-    Route::post('/requests/{id}/approve', [VehicleRequestController::class, 'approve'])->name('requests.approve');
-    Route::post('/requests/{id}/reject', [VehicleRequestController::class, 'reject'])->name('requests.reject');
     Route::get('/mis-reservas', [VehicleRequestController::class, 'index'])->name('requests.index');
     // Gestión de solicitudes: exclusivo para supervisores
     Route::middleware(['role:supervisor'])->group(function () {
-
+        Route::post('/requests/{id}/approve', [VehicleRequestController::class, 'approve'])->name('requests.approve');
+        Route::post('/requests/{id}/reject', [VehicleRequestController::class, 'reject'])->name('requests.reject');
         Route::get('/gestion-solicitudes', [
             VehicleRequestController::class,
             'manage'
@@ -323,7 +326,7 @@ Route::middleware('auth')->group(function () {
         Route::resource('external-people', \App\Http\Controllers\FrequentExternalPersonController::class);
     });
 
-    });
+
 
 // Rutas de cambio de contraseña forzado 
 Route::middleware(['auth'])->group(function () {
