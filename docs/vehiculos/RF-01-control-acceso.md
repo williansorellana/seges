@@ -36,7 +36,8 @@ Archivo modificado: `routes/web.php`
    `role:admin,supervisor` a `role:supervisor`.
 2. Los conductores se separaron en un grupo propio que conserva
    `role:admin,supervisor`, porque el PDF lo deja "por definir".
-3. (pendiente) Las rutas `approve` y `reject` se moverán al grupo `role:supervisor`.
+3. Las rutas `requests/{id}/approve` y `requests/{id}/reject` se movieron al grupo
+   `role:supervisor`. Antes solo las protegía el controlador; ahora también la ruta.
 
 ## 5. Cómo probarlo
 
@@ -59,3 +60,4 @@ Archivo modificado: `routes/web.php`
 - Confirmar si el historial de uso (`/historial-uso-vehiculos`) es solo del supervisor.
 - La ruta `vehiculos/conductores/{id}/historial` no tiene filtro de rol.
 - Conductores y Personas Externas: permisos "por definir" en el PDF.
+- La ruta `maintenance/requests/{id}/accept` solo exige sesión iniciada; falta revisar si debe ser exclusiva del supervisor.
