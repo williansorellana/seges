@@ -45,12 +45,13 @@ Archivo modificado: `routes/web.php`
 3. Iniciar sesión como usuario común y abrir `/vehiculos`: debe mostrar "Acceso denegado".
 
 ## 6. Resultado de las pruebas
-
 | Prueba | Resultado |
 |---|---|
-| Supervisor entra a `/vehiculos` | (pendiente) |
-| Administrador bloqueado en `/vehiculos` | (pendiente) |
-| Usuario común bloqueado en `/vehiculos` | (pendiente) |
+| Administrador en `/vehiculos` | ✔ "Acceso denegado" (403) |
+| Administrador en `/papelera/vehiculos` | ✔ "Acceso denegado" (403) |
+| Administrador en `/gestion-solicitudes` | ✔ "Acceso denegado" (403) |
+| Usuario común en `/vehiculos`, `/papelera/vehiculos` y `/gestion-solicitudes` | ✔ "Acceso denegado" (403) |
+| Supervisor en `/vehiculos` y `/gestion-solicitudes` | ✔ Entra normalmente |
 
 ## 7. Pendientes y dudas
 
