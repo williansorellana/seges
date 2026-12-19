@@ -38,6 +38,9 @@ Archivo modificado: `routes/web.php`
    `role:admin,supervisor`, porque el PDF lo deja "por definir".
 3. Las rutas `requests/{id}/approve` y `requests/{id}/reject` se movieron al grupo
    `role:supervisor`. Antes solo las protegía el controlador; ahora también la ruta.
+4. Menú lateral (`resources/views/layouts/sidebar.blade.php`): se verificó que
+   Gestión de Vehículos, Gestión de Solicitudes, Conductores y Personas Externas
+   ya se muestran solo al supervisor. No requirió cambios.
 
 ## 5. Cómo probarlo
 
@@ -61,3 +64,5 @@ Archivo modificado: `routes/web.php`
 - La ruta `vehiculos/conductores/{id}/historial` no tiene filtro de rol.
 - Conductores y Personas Externas: permisos "por definir" en el PDF.
 - La ruta `maintenance/requests/{id}/accept` solo exige sesión iniciada; falta revisar si debe ser exclusiva del supervisor.
+- Conductores: el menú los oculta al administrador, pero la ruta aún permite `admin,supervisor`.
+- Panel de Vehículos: visible para todos los roles; las tarjetas enlazan a Gestión de Vehículos (403 para quien no es supervisor).
