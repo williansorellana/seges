@@ -24,6 +24,7 @@ class Vehicle extends Model
         'status',
         'image_path',
         'fuel_type',
+        'is_public',
     ];
 
     /**
@@ -35,6 +36,8 @@ class Vehicle extends Model
     {
         return [
             'status' => 'string',
+            'is_public' => 'boolean',
+
         ];
     }
 
