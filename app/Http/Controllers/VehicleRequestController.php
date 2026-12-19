@@ -66,8 +66,9 @@ class VehicleRequestController extends Controller
         // Verificar si el usuario tiene licencia vigente.
         $userHasValidLicense = $user->license_expires_at 
             && $user->license_expires_at >= now()->startOfDay();
-
-        $vehicles = Vehicle::whereNotIn('status', ['maintenance', 'out_of_service'])->get();
+            $vehicles = Vehicle::whereNotIn('status', ['maintenance', 'out_of_service'])
+            ->when($user->role !== 'supervisor', fn ($q) => $q->where('is_public', true))
+            ->get();
 
         $conductors = in_array($user->role, ['admin', 'supervisor', 'worker','controlling', 'finances'])
             ? \App\Models\Conductor::whereDate('fecha_licencia', '>=', now()->startOfDay())
@@ -161,11 +162,15 @@ class VehicleRequestController extends Controller
 
         $vehicle = Vehicle::findOrFail($request->vehicle_id);
 
-        if (!$vehicle->isAvailable($request->start_date, $request->end_date)) {
-            return back()->withErrors([
-                'vehicle_id' => 'El vehículo ya está reservado en el rango de fechas seleccionado.'
-                ])->withInput();
-        }
+if (!$vehicle->is_public && $user->role !== 'supervisor') {
+    abort(403, 'No tiene autorización para solicitar este vehículo.');
+}
+
+if (!$vehicle->isAvailable($request->start_date, $request->end_date)) {
+    return back()->withErrors([
+        'vehicle_id' => 'El vehículo ya está reservado en el rango de fechas seleccionado.'
+    ])->withInput();
+}
 
         // Crear la solicitud y sus datos relacionados.
         try {
