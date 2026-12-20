@@ -130,6 +130,7 @@ class VehicleController extends Controller
             'year' => 'required|integer|min:1900|max:' . (date('Y') + 1),
             'mileage' => 'required|integer|min:0', //para mayor compatibilidad cambiamos a integer.
             'fuel_type' => 'required|string|in:diesel,gasoline,electric,hybrid',
+            'is_public' => 'nullable|boolean',
             'image' => 'nullable|image|max:2048', // 2MB Max
             // Documentos opcionales al crear
             'soap_file' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:2048',
@@ -141,8 +142,9 @@ class VehicleController extends Controller
         ]);
 
         $data = $request->except(['image', 'soap_file', 'permit_file', 'technical_file']);
+        
         $data['status'] = 'available'; // Default status
-
+        $data['is_public'] = $request->has('is_public');
         // Guardar imagen la imagen del vehículo si existe
         if ($request->hasFile('image')) {
             $path = $request->file('image')->store('vehicles', 'public');
@@ -179,8 +181,9 @@ class VehicleController extends Controller
      * Update the specified resource in storage.
      */
     public function update(Request $request, Vehicle $vehicle)
-    {
-        //aquí también convertimos el kilometraje para evitar problemas de formato al editar.
+    {        
+    
+    //aquí también convertimos el kilometraje para evitar problemas de formato al editar.
         $request ->merge([
             'mileage' => str_replace('.', '', $request->mileage),
         ]);
@@ -193,6 +196,7 @@ class VehicleController extends Controller
             'year' => 'required|integer|min:1900|max:' . (date('Y') + 1),
             'mileage' => 'required|integer|min:0', //seguimos usando integer para evitar problemas de formato, aunque podríamos considerar decimal si es necesario.
             'fuel_type' => 'required|string|in:diesel,gasoline,electric,hybrid',
+            'is_public' => 'nullable|boolean',
             'image' => 'nullable|image|max:2048',
             'status' => 'required|string',
             // Validaciones agregadas para la documentación
@@ -205,7 +209,7 @@ class VehicleController extends Controller
         ]);
 
         $data = $request->except(['image', 'soap_file', 'soap_expires_at', 'permit_file', 'permit_expires_at', 'technical_file', 'technical_expires_at']);
-
+        $data['is_public'] = $request->has('is_public');
         if ($request->hasFile('image')) {
             // Eliminar imagen anterior si existe
             if ($vehicle->image_path) {

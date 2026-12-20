@@ -25,9 +25,12 @@ mostraba todos los vehículos que no estuvieran en mantención o fuera de servic
 4. `VehicleRequestController@store`: si el vehículo no es público y el usuario
    no es supervisor, responde 403. Es la validación real en el backend, porque
    ocultar el vehículo en pantalla no basta.
-5. (pendiente) Interruptor en el formulario de vehículos para que el supervisor
-   active o desactive el uso público.
-
+5. 5. Interruptor "Habilitar para uso público" en los formularios de crear y editar
+   vehículos (`resources/views/vehicles/index.blade.php`). `VehicleController`
+   guarda el valor con `$request->has('is_public')`: una casilla desmarcada no se
+   envía, y así nunca llega un valor vacío a la base.
+6. `VehicleRequestController@availability` también filtra por uso público, pero
+   hoy ese método no tiene ruta asociada, por lo que no se ejecuta.
 ## 4. Cómo probarlo
 
 1. Marcar un vehículo como no público.
@@ -36,13 +39,14 @@ mostraba todos los vehículos que no estuvieran en mantención o fuera de servic
 4. Marcarlo como público: el usuario común vuelve a verlo.
 
 ## 5. Resultado de las pruebas
-
 | Prueba | Resultado |
 |---|---|
-| Vehículo no público, usuario común | ✔ No aparece |
+| Supervisor desmarca el interruptor y guarda | ✔ Se guarda `is_public = 0` |
+| Supervisor lo marca y guarda | ✔ Se guarda `is_public = 1` |
+| Al reabrir el formulario, la casilla coincide con lo guardado | ✔ |
+| Vehículo no público, usuario común | ✔ No aparece en Solicitar Vehículo |
 | Vehículo no público, supervisor | ✔ Aparece |
-| Vehículo público, usuario común | (pendiente) |
-
+| Vehículo público, usuario común | ✔ Aparece |
 ## 6. Para quien reciba estos cambios
 
 Ejecutar `php artisan migrate` para crear la columna `is_public`.
@@ -53,3 +57,5 @@ Ejecutar `php artisan migrate` para crear la columna `is_public`.
 - Confirmar si el supervisor debe ver todos los vehículos al solicitar.
 - El acceso de los usuarios al módulo depende de `users.authorized_modules`;
   consultar si la "asignación" del Panel de Vehículos usa ese campo.
+- Al construir el interruptor se descartó usar un campo oculto con valor 0 junto
+  a la casilla, porque el valor llegaba vacío al servidor en esa pantalla.

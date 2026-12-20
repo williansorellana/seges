@@ -484,6 +484,7 @@
                                                     'assigned_user_rut' => ($vehicle->display_status === 'occupied' && $vehicle->effective_reservation) ? $vehicle->effective_reservation->user->rut : '',
                                                     'assigned_user_phone' => ($vehicle->display_status === 'occupied' && $vehicle->effective_reservation) ? $vehicle->effective_reservation->user->phone : '',
                                                     'fuel_type' => $vehicle->fuel_type,
+                                                    'is_public' => (bool) $vehicle->is_public,
                                                     'reservation_status' => ($vehicle->display_status === 'occupied' && $vehicle->effective_reservation) ? $vehicle->effective_reservation->status : null,
                                                     'reservation' => ($vehicle->display_status === 'occupied' && $vehicle->effective_reservation) ? [
                                                         'id' => $vehicle->effective_reservation->id,
@@ -793,7 +794,14 @@
                         </select>
                         <x-input-error :messages="$errors->get('fuel_type')" class="mt-2" />
                     </div>
-
+                    <!-- Uso público -->
+                    <div class="md:col-span-2 flex items-center gap-2">
+                        <input id="is_public" type="checkbox" name="is_public" value="1" checked
+                            class="rounded border-gray-600 bg-gray-900 text-blue-600 focus:ring-blue-500">
+                        <label for="is_public" class="text-sm text-gray-300">
+                            Habilitar para uso público (los usuarios pueden solicitarlo)
+                        </label>
+                    </div>
                     <!-- Documentación Inicial -->
                     <div class="md:col-span-2 border-t border-gray-700 pt-4 mt-2">
                         <h3 class="text-sm font-bold text-blue-400 mb-3 uppercase">Documentación Inicial (Opcional)</h3>
@@ -957,7 +965,16 @@
                         </select>
                         <x-input-error :messages="$errors->get('fuel_type')" class="mt-2" />
                     </div>
-
+                    
+                                        <!-- Uso público (Editar) -->
+                    <div class="md:col-span-2 flex items-center gap-2">
+                        <input id="edit_is_public" type="checkbox" name="is_public" value="1"
+                            :checked="!!editingVehicle.is_public"
+                            class="rounded border-gray-600 bg-gray-900 text-blue-600 focus:ring-blue-500">
+                        <label for="edit_is_public" class="text-sm text-gray-300">
+                            Habilitar para uso público (los usuarios pueden solicitarlo)
+                        </label>
+                    </div>
                     <!-- Estado -->
                     <div class="md:col-span-2">
                         <x-input-label for="edit_status" :value="__('Estado')" class="text-gray-300" />

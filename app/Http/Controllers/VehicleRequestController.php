@@ -98,13 +98,14 @@ class VehicleRequestController extends Controller
      * Retorna JSON con estado de cada vehículo.
     */
     public function availability(Request $request)
-    {
-        $request->validate([
-            'start_date' => 'required|date',
-            'end_date' => 'required|date|after:start_date',
-        ]);
-        
-        $vehicles = Vehicle::whereNotIn('status', ['maintenance', 'out_of_service'])
+{
+    $request->validate([
+        'start_date' => 'required|date',
+        'end_date' => 'required|date|after:start_date',
+    ]);
+
+    $vehicles = Vehicle::whereNotIn('status', ['maintenance', 'out_of_service'])
+        ->when(Auth::user()->role !== 'supervisor', fn ($q) => $q->where('is_public', true))
         ->get()
         ->map(function ($vehicle) use ($request) {
 
@@ -119,15 +120,14 @@ class VehicleRequestController extends Controller
             return [
                 'id' => $vehicle->id,
                 'available' => !$conflict,
-                'status_label' => !$conflict 
-                ? 'Disponible' 
-                : ($conflict->status === 'in_trip' ? 'En viaje' : 'Reservado'),
+                'status_label' => !$conflict
+                    ? 'Disponible'
+                    : ($conflict->status === 'in_trip' ? 'En viaje' : 'Reservado'),
             ];
         });
 
     return response()->json($vehicles);
 }
-
 
     /**
      * Almacena una nueva solicitud de reserva.
